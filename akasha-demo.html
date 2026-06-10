@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akasha Intelligence — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0d0a1e;
+    --bg2:       #13102b;
+    --bg3:       #1a1640;
+    --primary:   #4B3B8C;
+    --secondary: #7B68CC;
+    --accent:    #C4B0FF;
+    --light:     #F0E6FF;
+    --muted:     #8a7baa;
+    --gold:      #d4a853;
+    --border:    rgba(196,176,255,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--light);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── CANVAS STARS ── */
+  #stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 40px;
+    position: relative;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--gold); }
+
+  .nav-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 100px 40px 80px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--light);
+    margin-bottom: 12px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 20px auto 0;
+    font-weight: 300;
+  }
+
+  /* ── MANDALA DIVIDER ── */
+  .mandala-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px auto;
+    max-width: 400px;
+    justify-content: center;
+  }
+
+  .mandala-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  .mandala-sym {
+    font-size: 1.2rem;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  /* ── DEMO FORM ── */
+  .demo-section {
+    padding: 0 40px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .demo-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .demo-header {
+    padding: 28px 36px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .demo-header-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  .demo-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .demo-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .form-panel {
+    padding: 36px;
+    border-right: 1px solid var(--border);
+  }
+
+  .result-panel {
+    padding: 36px;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field-group {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--light);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 300;
+    padding: 11px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--secondary);
+  }
+
+  input::placeholder { color: var(--muted); opacity: 0.6; }
+
+  select option { background: var(--bg2); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-analisar {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    border-radius: 8px;
+    color: var(--light);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-analisar:hover { opacity: 0.85; }
+  .btn-analisar:active { transform: scale(0.99); }
+  .btn-analisar:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── RESULT ── */
+  .result-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0.35;
+  }
+
+  .result-empty .sym {
+    font-size: 2.5rem;
+  }
+
+  .result-empty p {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .result-loading {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .loading-mandala {
+    width: 48px; height: 48px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+  .result-content {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .result-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--gold);
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-text {
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: #c8bde0;
+    overflow-y: auto;
+    flex: 1;
+    max-height: 340px;
+    padding-right: 8px;
+  }
+
+  .result-text::-webkit-scrollbar { width: 3px; }
+  .result-text::-webkit-scrollbar-track { background: transparent; }
+  .result-text::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* typing cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--accent);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 0.8s step-end infinite;
+  }
+
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ── FEATURES ── */
+  .features {
+    padding: 60px 40px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .features-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 48px;
+    display: block;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .feature-item {
+    background: var(--bg2);
+    padding: 32px 28px;
+    transition: background 0.2s;
+  }
+
+  .feature-item:hover { background: var(--bg3); }
+
+  .feature-icon {
+    font-size: 1.6rem;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .feature-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .feature-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  footer span { color: var(--gold); }
+
+  /* ── NGROK WARNING ── */
+  .ngrok-note {
+    background: rgba(212,168,83,0.08);
+    border: 1px solid rgba(212,168,83,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 0.78rem;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 680px) {
+    nav { padding: 20px; }
+    .hero { padding: 60px 20px 50px; }
+    .demo-section, .features { padding-left: 20px; padding-right: 20px; }
+    .demo-body { grid-template-columns: 1fr; }
+    .form-panel { border-right: none; border-bottom: 1px solid var(--border); }
+    .features-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<nav>
+  <div class="logo">Akasha <span>✦</span> Intelligence</div>
+  <div class="nav-tag">Demo para Stakeholders</div>
+</nav>
+
+<section class="hero">
+  <span class="hero-eyebrow">Astrologia Védica · Inteligência Artificial</span>
+  <h1>O seu cosmos,<br><em>decifrado</em></h1>
+  <p class="hero-sub">Motor astrológico védico com IA. Análises profundas do mapa natal em linguagem acessível.</p>
+</section>
+
+<div class="mandala-divider">
+  <div class="mandala-line"></div>
+  <span class="mandala-sym">☽ ✦ ☉</span>
+  <div class="mandala-line"></div>
+</div>
+
+<section class="demo-section container">
+
+  <div class="ngrok-note">
+    ⚡ Esta demo conecta ao backend real — as análises são geradas ao vivo pela IA
+  </div>
+
+  <div class="demo-card">
+    <div class="demo-header">
+      <div class="demo-header-dot"></div>
+      <h2>Análise do Mapa Natal Védico</h2>
+    </div>
+    <div class="demo-body">
+      <div class="form-panel">
+        <div class="field-group">
+          <label>Nome</label>
+          <input type="text" id="nome" placeholder="Seu nome completo" value="Karina">
+        </div>
+        <div class="form-row">
+          <div class="field-group">
+            <label>Data de Nascimento</label>
+            <input type="date" id="data" value="1975-10-28">
+          </div>
+          <div class="field-group">
+            <label>Hora</label>
+            <input type="time" id="hora" value="21:10">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field-group">
+            <label>Cidade de Nascimento</label>
+            <input type="text" id="cidade" placeholder="Ex: Sorocaba" value="Sorocaba">
+          </div>
+          <div class="field-group">
+            <label>Estado (UF)</label>
+            <input type="text" id="estado" placeholder="Ex: SP" value="SP" maxlength="2">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>País</label>
+          <input type="text" id="pais" placeholder="Ex: Brasil" value="Brasil">
+        </div>
+        <button class="btn-analisar" id="btnAnalisar" onclick="gerarAnalise()">
+          ✦ &nbsp; Gerar Análise
+        </button>
+      </div>
+
+      <div class="result-panel">
+        <div class="result-empty" id="resultEmpty">
+          <span class="sym">☽</span>
+          <p>Aguardando dados</p>
+        </div>
+        <div class="result-loading" id="resultLoading">
+          <div class="loading-mandala"></div>
+          <span class="loading-text">Calculando mapa natal…</span>
+        </div>
+        <div class="result-content" id="resultContent">
+          <div class="result-name" id="resultName"></div>
+          <div class="result-text" id="resultText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features container">
+  <span class="features-eyebrow">Módulos do MVP</span>
+  <div class="features-grid">
+    <div class="feature-item">
+      <span class="feature-icon">🪐</span>
+      <div class="feature-title">Mapa Natal Védico</div>
+      <p class="feature-desc">Lagna, Nakshatras, Yogas, Doshas e Karakas calculados com Swiss Ephemeris.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">⏳</span>
+      <div class="feature-title">Sistema Dasha</div>
+      <p class="feature-desc">Vimshottari Dasha completo — períodos planetários presentes e futuros.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">🌙</span>
+      <div class="feature-title">Panchang Diário</div>
+      <p class="feature-desc">Tithi, Nakshatra, Yoga, Karana e Vara — calendário védico em tempo real.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">✨</span>
+      <div class="feature-title">IA em Português</div>
+      <p class="feature-desc">Claude interpreta o mapa em linguagem humana — profundidade de astrólogo, clareza acessível.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">🔮</span>
+      <div class="feature-title">Horóscopo Diário</div>
+      <p class="feature-desc">Gerado pelo Ascendente, Nakshatra e Dasha atual de cada usuário.</p>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">📅</span>
+      <div class="feature-title">Previsão Anual</div>
+      <p class="feature-desc">Análise de trânsitos e Dashas para os próximos 12 meses personalizada.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Akasha Intelligence &nbsp;·&nbsp; <span>MVP v1.0</span> &nbsp;·&nbsp; Motor: FastAPI + Swiss Ephemeris + Claude API</p>
+</footer>
+
+<script>
+// ── STARS ──
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 180; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2,
+      a: Math.random(),
+      speed: 0.002 + Math.random() * 0.003
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.a += s.speed;
+    const opacity = 0.2 + 0.5 * Math.abs(Math.sin(s.a));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(196,176,255,${opacity})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resizeCanvas(); initStars(); drawStars();
+window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+// ── API ──
+const API_URL = 'https://akasha-intelligence.railway.app';
+
+async function gerarAnalise() {
+  const nome   = document.getElementById('nome').value.trim();
+  const dataRaw = document.getElementById('data').value; // yyyy-mm-dd
+  const hora   = document.getElementById('hora').value;
+  const cidade = document.getElementById('cidade').value.trim();
+  const estado = document.getElementById('estado').value.trim().toUpperCase();
+  const pais   = document.getElementById('pais').value.trim();
+
+  if (!nome || !dataRaw || !hora || !cidade || !estado || !pais) {
+    alert('Por favor, preencha todos os campos.');
+    return;
+  }
+
+  // convert yyyy-mm-dd → dd/mm/yyyy
+  const [y, m, d] = dataRaw.split('-');
+  const data = `${d}/${m}/${y}`;
+
+  const btn = document.getElementById('btnAnalisar');
+  btn.disabled = true;
+
+  document.getElementById('resultEmpty').style.display = 'none';
+  document.getElementById('resultContent').style.display = 'none';
+  document.getElementById('resultLoading').style.display = 'flex';
+
+  const loadingTexts = [
+    'Calculando posições planetárias…',
+    'Identificando Lagna e Nakshatras…',
+    'Analisando Dashas e Yogas…',
+    'A IA está interpretando seu mapa…'
+  ];
+  let li = 0;
+  const loadingEl = document.querySelector('.loading-text');
+  const loadingInterval = setInterval(() => {
+    li = (li + 1) % loadingTexts.length;
+    loadingEl.textContent = loadingTexts[li];
+  }, 2200);
+
+  try {
+    // first geocode the city to get lat/lng/timezone
+    let lat = -23.5, lng = -47.45, tz = -3;
+    try {
+      const geo = await fetch(`${API_URL}/geocode?cidade=${encodeURIComponent(cidade)}&pais=${encodeURIComponent(pais)}`, {
+        headers: { 'ngrok-skip-browser-warning': 'true' }
+      });
+      if (geo.ok) {
+        const geoData = await geo.json();
+        lat = geoData.latitude ?? lat;
+        lng = geoData.longitude ?? lng;
+        tz  = geoData.timezone ?? tz;
+      }
+    } catch(e) { /* use defaults */ }
+
+    const res = await fetch(`${API_URL}/analise`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true'
+      },
+      body: JSON.stringify({
+        nome,
+        data,
+        hora,
+        cidade,
+        estado,
+        pais,
+        latitude: lat,
+        longitude: lng,
+        timezone: tz
+      })
+    });
+
+    clearInterval(loadingInterval);
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const json = await res.json();
+
+    // find text field
+    const texto = json.analise || json.interpretacao || json.resultado
+      || json.text || json.content || JSON.stringify(json);
+
+    document.getElementById('resultLoading').style.display = 'none';
+    document.getElementById('resultContent').style.display = 'flex';
+    document.getElementById('resultName').textContent = `✦ Análise de ${nome}`;
+
+    // typewriter effect
+    const el = document.getElementById('resultText');
+    el.innerHTML = '';
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    el.appendChild(cursor);
+
+    const interval = setInterval(() => {
+      if (i < texto.length) {
+        el.insertBefore(document.createTextNode(texto[i]), cursor);
+        i++;
+        el.scrollTop = el.scrollHeight;
+      } else {
+        clearInterval(interval);
+        cursor.remove();
+      }
+    }, 8);
+
+  } catch (err) {
+    clearInterval(loadingInterval);
+    document.getElementById('resultLoading').style.display = 'none';
+    document.getElementById('resultContent').style.display = 'flex';
+    document.getElementById('resultName').textContent = '⚠ Erro de conexão';
+    document.getElementById('resultText').textContent =
+      'Não foi possível conectar ao backend. Verifique se o servidor está rodando e o ngrok está ativo.\n\nErro: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// allow Enter key on last field
+document.getElementById('pais').addEventListener('keydown', e => {
+  if (e.key === 'Enter') gerarAnalise();
+});
+</script>
+</body>
+</html>
